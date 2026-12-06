@@ -60,9 +60,14 @@ def main():
     src = f"{BASE}/src/server/src/index.js"
     out = f"{BASE}/src/server/dist/index.js"
     subprocess.run(["mkdir", "-p", f"{BASE}/src/server/dist"], check=True)
+    # Public site JS: index.js imports it as "../dist/site-js.txt" (text
+    # loader) because .js must stay a code loader for the Worker bundle.
+    subprocess.run(["cp", f"{BASE}/src/web/assets/site.js", f"{BASE}/src/server/dist/site-js.txt"], check=True)
     r = subprocess.run(
         [ESBUILD, src, "--bundle", "--format=esm", "--platform=browser",
          "--target=es2022", "--loader:.template=text",
+         "--loader:.html=text", "--loader:.css=text", "--loader:.svg=text",
+         "--loader:.txt=text",
          "--outfile=" + out],
         capture_output=True, text=True,
     )

@@ -11,8 +11,8 @@ Convert add-on = $960/yr).
 ## Live links
 
 - **Production Worker:** https://splitcraft.yazduniaca.workers.dev — live (`GET /health` returns `{"ok":true}`)
-- **Interactive demo:** https://splitcraft.yazduniaca.workers.dev/demo — coming soon (static site deploy pending; currently returns 404)
-- **White-label report preview:** https://splitcraft.yazduniaca.workers.dev/report/demo — coming soon (same deploy)
+- **Interactive demo:** https://splitcraft.yazduniaca.workers.dev/demo — **LIVE** (no-login sandbox: switch between 3 realistic Framer sites, watch Bayesian win probability update)
+- **White-label report preview:** https://splitcraft.yazduniaca.workers.dev/report/demo — **LIVE**
 - **Framer Marketplace:** coming soon — the listing URL will be added here once SplitCraft is published (do not invent one)
 - **Privacy:** https://splitcraft.yazduniaca.workers.dev/privacy · **Terms:** https://splitcraft.yazduniaca.workers.dev/terms
 
@@ -34,14 +34,20 @@ Buy: [Site License ($49)](https://buy.polar.sh/polar_cl_SaXQUr386VhheF7dQLteuxWz
   bot filtering and domain allowlist, server-side Bayesian P(B>A) / lift /
   confidence badges, Polar license activation + domain binding, Polar webhook
   with HMAC verification and Telegram sale alerts, white-label share reports.
-  See `src/server/DEPLOY.md` (live deploy proof) and
-  `src/server/POLAR_PRODUCTS.md` (product / benefit / checkout IDs).
+  See `src/server/DEPLOY.md` (live deploy proof), `src/server/API_FIX.md`
+  (2026-12-06 plugin ↔ Worker API fix) and `src/server/POLAR_PRODUCTS.md`
+  (product / benefit / checkout IDs).
 - `src/runtime/` — the `<2 KB` gzipped cookie-free beacon client
   (`beacon.js`, 684 bytes gzipped) and the `SplitCraft.tsx` code-component
   template the plugin generates into your Framer project (fixed, versioned
   runtime text — never fetched-and-executed remote code, no secrets inside).
-- `plugin/` — the Framer 3.0 plugin UI (Tests / Results / License & Setup).
-- `src/web/` — flagship landing page, interactive `/demo`, white-label reports (static site not yet deployed to the Worker — `/demo` and `/report/demo` currently 404; see Live links above).
+- `plugin/` — the Framer 3.0 plugin UI (Tests / Results / License & Setup),
+  built with `@framer/plugin` + React. `npm run dev` to run it inside Framer,
+  `npm run pack` for the Marketplace `plugin.zip`. QA screenshots in
+  `plugin/qa-*.png`, visual audit notes in `plugin/QA-SCREENSHOTS.md`.
+- `src/web/` — flagship landing page, interactive `/demo`, white-label report
+  shell, `/privacy` + `/terms`. Served live from the Worker
+  (`/` · `/demo` · `/report/demo` all return 200).
 
 ## Architecture & free-tier discipline
 
@@ -60,10 +66,15 @@ Buy: [Site License ($49)](https://buy.polar.sh/polar_cl_SaXQUr386VhheF7dQLteuxWz
 | `GET /health` | Liveness |
 | `POST /api/e` | Batched compact impression/conversion events `{e:[{x,v,t,d}]}` |
 | `GET /api/stats/:experimentId` | Bayesian summary + 14-day trend |
-| `POST /api/license/activate` | `{key, domain}` — validates against Polar, binds domain |
-| `GET /api/license/status?key=&domain=` | Tier + binding status |
+| `GET /api/projects/:projectId/experiments` | List experiments for a Framer project (creates the project row if missing) |
+| `POST /api/projects/:projectId/experiments` | Create experiment `{name, splitB 0–100, goal, utmRule?}` — Free tier: 1 active experiment |
+| `GET /api/experiments/:experimentId/stats` | Plugin-shape stats `{experimentId, a:{visitors,conversions}, b:{...}, daily:[{date,a,b}]}` |
+| `POST /api/experiments/:experimentId/promote` | Mark winner `{winner:"a"\|"b"}` — records the result in D1 only; the plugin itself rewrites the component, the Worker never deploys anything in Framer |
+| `POST /api/experiments/:experimentId/report` | Create share report, returns `{token}` for `/report/:token` |
+| `POST /api/license/activate` | `{key, domain}` — validates against Polar, binds domain; returns `LicenseStatus {tier, active, domains, expiresAt}` |
+| `GET /api/license/status?key=&domain=` | Tier + binding status (key optional — domain-only lookup works for the plugin License tab) |
 | `POST /api/webhooks/polar` | Polar webhook (HMAC verified) → Telegram sale alert |
-| `POST /api/report` · `GET /report/:token` | Shareable (optionally white-label) client CRO report |
+| `POST /api/report` · `GET /report/:token` | Shareable (optionally white-label, Agency key) client CRO report |
 | `POST /api/component` | Generate the `SplitCraft.tsx` code component |
 | `GET /privacy` · `GET /terms` | Privacy Policy & Terms |
 

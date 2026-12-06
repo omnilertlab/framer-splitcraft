@@ -6,6 +6,18 @@
 import { bayesianSummary } from "./bayes.js";
 import { generateSplitCraftComponent, tierForBenefitId, TIERS } from "./generator.js";
 import templateText from "../../runtime/SplitCraft.tsx.template";
+// Public site (Subagent 2, src/web/) bundled as text via esbuild loaders
+// (.html/.css/.svg=text; site.js copied to dist/site-js.txt by the deploy
+// script and loaded as .txt=text, since .js must stay a code loader).
+import landingHtml from "../../web/index.html";
+import demoHtml from "../../web/demo/index.html";
+import reportShellHtml from "../../web/report.html";
+import reportDemoHtml from "../../web/report/demo/index.html";
+import privacyHtml from "../../web/privacy/index.html";
+import termsHtml from "../../web/terms/index.html";
+import siteCss from "../../web/assets/style.css";
+import siteJs from "../dist/site-js.txt";
+import faviconSvg from "../../web/favicon.svg";
 
 const POLAR_ORG_ID = "519cee5f-791a-4186-88a7-e9e62c417316";
 const POLAR_BENEFIT_SITE = "4253c7b0-5a19-42f7-ad7d-7418acf3472e";
@@ -21,6 +33,16 @@ const MAX_EVENTS_PER_REQUEST = 50;
 const LICENSE_CACHE_TTL_S = 300;
 const STATS_CACHE_TTL_S = 30;
 
+function html(body, maxAgeS = 3600) {
+  return new Response(body, {
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": `public, max-age=${maxAgeS}` },
+  });
+}
+function textAsset(body, contentType) {
+  return new Response(body, {
+    headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=86400" },
+  });
+}
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -200,6 +222,133 @@ async function handleStats(req, env, expId) {
   return res;
 }
 
+// ---- Plugin API (Framer 3.0 plugin ↔ Worker contract, api.ts) ----
+// The plugin (plugin/src/lib/api.ts) calls these routes. Shapes below match
+// api.ts EXACTLY: Experiment {id, name, splitB (0-100 %), goal, utmRule?,
+// status: running|paused|winner, createdAt: YYYY-MM-DD}, ExperimentStats
+// {experimentId, a:{visitors,conversions}, b:{...}, daily:[{date,a,b}]},
+// promote -> any 2xx, report -> {token}.
+// D1 notes: experiments.split_b is a 0..1 fraction; status is
+// active|paused|promoted in D1, mapped to running|paused|winner here.
+// projects.id for plugin projects is the opaque Framer project id from
+// framer.getProjectInfo() (NOT the domain-derived proj_<sha> id used by
+// event auto-registration); the row is created on first list/create with a
+// "framer-project:<id>" placeholder domain (never a real host).
+
+function toExperiment(row) {
+  return {
+    id: row.id,
+    name: row.name || row.id,
+    splitB: Math.round((row.split_b ?? 0.5) * 100),
+    goal: row.goal === "form" || row.goal === "url" ? row.goal : "click",
+    ...(row.utm_rule ? { utmRule: row.utm_rule } : {}),
+    status: row.status === "promoted" ? "winner" : row.status === "paused" ? "paused" : "running",
+    createdAt: new Date(row.created_at).toISOString().slice(0, 10),
+  };
+}
+
+async function getOrCreatePluginProject(env, projectId) {
+  let row = await env.DB.prepare("SELECT * FROM projects WHERE id = ?").bind(projectId).first();
+  if (!row) {
+    await env.DB.prepare("INSERT OR IGNORE INTO projects (id, domain, plan, created_at) VALUES (?, ?, 'free', ?)")
+      .bind(projectId, "framer-project:" + projectId, Date.now()).run();
+    row = await env.DB.prepare("SELECT * FROM projects WHERE id = ?").bind(projectId).first();
+  }
+  return row;
+}
+
+async function handleListExperiments(env, projectId) {
+  const proj = await getOrCreatePluginProject(env, projectId);
+  const rows = await env.DB.prepare(
+    "SELECT * FROM experiments WHERE project_id = ? ORDER BY created_at DESC"
+  ).bind(proj.id).all();
+  return json((rows.results || []).map(toExperiment));
+}
+
+async function handleCreateExperiment(req, env, projectId) {
+  let body;
+  try { body = await req.json(); } catch { return err("invalid JSON", 400); }
+  const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
+  if (!name) return err("name is required", 400);
+  const splitB = typeof body.splitB === "number" ? body.splitB : 50;
+  if (!Number.isFinite(splitB) || splitB < 0 || splitB > 100) return err("splitB must be a number 0..100", 400);
+  const goal = body.goal;
+  if (goal !== "click" && goal !== "form" && goal !== "url") return err("goal must be click | form | url", 400);
+  const utmRule = typeof body.utmRule === "string" ? body.utmRule.trim().slice(0, 128) : null;
+  const proj = await getOrCreatePluginProject(env, projectId);
+  // Free tier: 1 active experiment (same rule as event auto-registration).
+  const count = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM experiments WHERE project_id = ? AND status = 'active'"
+  ).bind(proj.id).first();
+  if (proj.plan === "free" && count.n >= TIERS.free.max_experiments) {
+    return err("free plan allows 1 active experiment — upgrade to SplitCraft Site ($49 once)", 402, { upgrade: "https://splitcraft.yazduniaca.workers.dev/#pricing" });
+  }
+  const id = "exp_" + [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const now = Date.now();
+  await env.DB.prepare(
+    "INSERT INTO experiments (id, project_id, name, status, split_b, goal, utm_rule, created_at) VALUES (?, ?, ?, 'active', ?, ?, ?, ?)"
+  ).bind(id, proj.id, name, splitB / 100, goal, utmRule || null, now).run();
+  const row = await env.DB.prepare("SELECT * FROM experiments WHERE id = ?").bind(id).first();
+  return json(toExperiment(row), 201);
+}
+
+async function handleExperimentStats(env, expId) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/.test(expId)) return err("invalid experiment id", 400);
+  const exp = await env.DB.prepare("SELECT * FROM experiments WHERE id = ?").bind(expId).first();
+  if (!exp) return err("experiment not found", 404);
+  const totals = await env.DB.prepare(
+    "SELECT variant, COALESCE(SUM(impressions),0) AS imp, COALESCE(SUM(conversions),0) AS conv FROM variant_daily_stats WHERE experiment_id = ? GROUP BY variant"
+  ).bind(expId).all();
+  let aImp = 0, aConv = 0, bImp = 0, bConv = 0;
+  for (const r of totals.results || []) {
+    if (r.variant === "A") { aImp = r.imp; aConv = r.conv; }
+    if (r.variant === "B") { bImp = r.imp; bConv = r.conv; }
+  }
+  const trendRows = await env.DB.prepare(
+    "SELECT day, variant, impressions, conversions FROM variant_daily_stats WHERE experiment_id = ? AND day >= date('now','-13 days') ORDER BY day ASC"
+  ).bind(expId).all();
+  const trend = {};
+  for (const r of trendRows.results || []) {
+    (trend[r.day] = trend[r.day] || { day: r.day, a_imp: 0, a_conv: 0, b_imp: 0, b_conv: 0 });
+    if (r.variant === "A") { trend[r.day].a_imp = r.impressions; trend[r.day].a_conv = r.conversions; }
+    else { trend[r.day].b_imp = r.impressions; trend[r.day].b_conv = r.conversions; }
+  }
+  const daily = Object.values(trend).map((t) => ({ date: t.day, a: t.a_imp, b: t.b_imp }));
+  return json({
+    experimentId: expId,
+    a: { visitors: aImp, conversions: aConv },
+    b: { visitors: bImp, conversions: bConv },
+    daily,
+  });
+}
+
+async function handlePromote(req, env, expId) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/.test(expId)) return err("invalid experiment id", 400);
+  let body;
+  try { body = await req.json(); } catch { return err("invalid JSON", 400); }
+  const winner = typeof body.winner === "string" ? body.winner.toLowerCase() : "";
+  if (winner !== "a" && winner !== "b") return err("winner must be \"a\" or \"b\"", 400);
+  const exp = await env.DB.prepare("SELECT * FROM experiments WHERE id = ?").bind(expId).first();
+  if (!exp) return err("experiment not found", 404);
+  // LOCAL-ONLY state change: records the winner in D1. The plugin itself
+  // rewrites SplitCraft.tsx to show the winner to 100% of visitors; the
+  // Worker NEVER deploys or edits anything in Framer.
+  await env.DB.prepare("UPDATE experiments SET status = 'promoted' WHERE id = ?").bind(expId).run();
+  return json({ ok: true, experiment_id: expId, status: "winner", winner });
+}
+
+async function handleCreateExperimentReport(env, expId) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/.test(expId)) return err("invalid experiment id", 400);
+  const exp = await env.DB.prepare("SELECT * FROM experiments WHERE id = ?").bind(expId).first();
+  if (!exp) return err("experiment not found", 404);
+  // Branded report (white_label=0). The plugin sends no license key; the
+  // white-label Agency flow stays on POST /api/report with a key.
+  const token = crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+  await env.DB.prepare("INSERT INTO share_reports (token, experiment_id, white_label, created_at, expires_at) VALUES (?, ?, 0, ?, NULL)")
+    .bind(token, expId, Date.now()).run();
+  return json({ ok: true, token, url: `https://splitcraft.yazduniaca.workers.dev/report/${token}` });
+}
+
 // ---- Polar license validation (server-side only; key never leaves Worker) ----
 async function validatePolarKey(env, key, benefitId) {
   if (!env.POLAR_API_KEY) return { error: "license service not configured — set POLAR_API_KEY in the Cloudflare dashboard (see DEPLOY.md)" };
@@ -263,23 +412,34 @@ async function handleLicenseActivate(req, env) {
   ).bind(domain, r.tier, r.key_id, now).run();
   // Upgrade the project plan so caps lift immediately.
   await env.DB.prepare("UPDATE projects SET plan = ? WHERE domain = ?").bind(r.tier, domain).run();
-  return json({ ok: true, tier: r.tier, domain, max_domains: TIERS[r.tier].max_domains === Infinity ? "unlimited" : TIERS[r.tier].max_domains, visits_per_month: TIERS[r.tier].visits_per_month });
+  // LicenseStatus shape the plugin expects (api.ts) — legacy fields kept.
+  return json({ ok: true, tier: r.tier, active: true, domains: [domain], expiresAt: null, domain, max_domains: TIERS[r.tier].max_domains === Infinity ? "unlimited" : TIERS[r.tier].max_domains, visits_per_month: TIERS[r.tier].visits_per_month });
 }
 
 async function handleLicenseStatus(req, env) {
   const url = new URL(req.url);
   const key = (url.searchParams.get("key") || "").trim();
   const domain = normDomain(url.searchParams.get("domain"));
-  if (!key) return err("key is required", 400);
+  // The plugin calls this with domain only (no key) from the License tab:
+  // resolve by domain binding. With a key, validate against Polar as before.
+  if (!key && !domain) return err("key or domain is required", 400);
+  if (!key && domain) {
+    const row = await env.DB.prepare("SELECT tier FROM domain_bindings WHERE domain = ?").bind(domain).first();
+    if (!row) return json({ valid: false, tier: "free", active: false, domains: [], expiresAt: null, domain_bound: false, visits_per_month: TIERS.free.visits_per_month, white_label_reports: false, csv_export: false });
+    return json({ valid: true, tier: row.tier, active: true, domains: [domain], expiresAt: null, domain_bound: true, visits_per_month: TIERS[row.tier].visits_per_month, white_label_reports: TIERS[row.tier].white_label_reports, csv_export: TIERS[row.tier].csv_export });
+  }
   const r = await resolveTier(env, key);
   if (r.error) return err(r.error, 503);
-  if (!r.tier) return json({ valid: false, tier: "free" });
+  if (!r.tier) return json({ valid: false, tier: "free", active: false, domains: [], expiresAt: null });
   let bound = null;
+  let domains = [];
   if (domain) {
     const row = await env.DB.prepare("SELECT domain FROM domain_bindings WHERE domain = ? AND license_key_id = ?").bind(domain, r.key_id).first();
     bound = !!row;
   }
-  return json({ valid: true, tier: r.tier, domain_bound: bound, visits_per_month: TIERS[r.tier].visits_per_month, white_label_reports: TIERS[r.tier].white_label_reports, csv_export: TIERS[r.tier].csv_export });
+  const boundRows = await env.DB.prepare("SELECT domain FROM domain_bindings WHERE license_key_id = ?").bind(r.key_id).all();
+  domains = (boundRows.results || []).map((x) => x.domain);
+  return json({ valid: true, tier: r.tier, active: true, domains, expiresAt: null, domain_bound: bound, visits_per_month: TIERS[r.tier].visits_per_month, white_label_reports: TIERS[r.tier].white_label_reports, csv_export: TIERS[r.tier].csv_export });
 }
 
 // ---- Polar webhook: POST /api/webhooks/polar ----
@@ -387,7 +547,19 @@ async function handleReport(req, env, token) {
     if (r.variant === "B") { bImp = r.imp; bConv = r.conv; }
   }
   const summary = bayesianSummary(aImp, aConv, bImp, bConv);
-  const out = { token, experiment_id: row.experiment_id, white_label: !!row.white_label, ...summary };
+  const exp = await env.DB.prepare("SELECT name FROM experiments WHERE id = ?").bind(row.experiment_id).first();
+  const out = {
+    token,
+    experiment_id: row.experiment_id,
+    white_label: !!row.white_label,
+    // Shape the report.html shell renders (README contract).
+    experimentName: (exp && exp.name) || row.experiment_id,
+    clientName: null,
+    dateRange: "All time",
+    a: { visitors: aImp, conversions: aConv },
+    b: { visitors: bImp, conversions: bConv },
+    ...summary,
+  };
   if (!row.white_label) out.powered_by = "SplitCraft by OmniLertLab";
   return json(out);
 }
@@ -407,38 +579,9 @@ async function handleGenerateComponent(req) {
   }
 }
 
-// ---- Privacy / Terms (clean placeholders; Subagent 2 owns the web design) ----
-function legalPage(title, bodyHtml) {
-  return new Response(
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<title>${title} — SplitCraft by OmniLertLab</title><style>body{font-family:system-ui,sans-serif;max-width:680px;margin:48px auto;padding:0 20px;line-height:1.6;color:#111}h1{font-size:28px}a{color:#10B981}</style></head>` +
-    `<body><h1>${title}</h1><p><strong>SplitCraft</strong> by OmniLertLab (@omnilertlab). Support: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>. Last updated 2026-12-06.</p>${bodyHtml}` +
-    `<p><a href="/">← Back to SplitCraft</a></p></body></html>`,
-    { headers: { "Content-Type": "text/html; charset=utf-8" } }
-  );
-}
-
-const PRIVACY_BODY = `
-<h2>What SplitCraft collects</h2>
-<p>SplitCraft is cookie-free and GDPR-friendly. When a visitor views a page running a SplitCraft test, the page sends two anonymous counters to our server (<code>splitcraft.yazduniaca.workers.dev</code>): an <em>impression</em> (which variant was shown) and, if the visitor completes the configured conversion goal, a <em>conversion</em>. Each event carries only: the public experiment ID, the variant (A or B), the event type, and the site hostname.</p>
-<p>We do <strong>not</strong> use cookies. Visitor assignment uses the browser's own <code>sessionStorage</code>/<code>localStorage</code> on the visitor's device so the same visitor always sees the same variant — no identifier ever leaves the device. We do not collect names, email addresses, IP addresses (beyond what Cloudflare needs to deliver the request), or any page content.</p>
-<p>Bot and crawler traffic is filtered out server-side and never counted.</p>
-<h2>License checks</h2>
-<p>When you activate a paid license, your license key is sent to our server, which validates it against Polar.sh (our payment provider). The key is stored only in <em>your</em> browser's localStorage and on our server bound to your domain — never in shared Framer project data, which collaborators can read.</p>
-<h2>Data retention</h2>
-<p>Aggregated daily counters are kept so your experiment history and 14-day trends keep working. You can ask us to delete your experiment data at any time: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>
-<h2>Third parties</h2>
-<p>Cloudflare (hosting + database) and Polar.sh (payments + license keys). No advertising, no tracking pixels, no data sold.</p>`;
-
-const TERMS_BODY = `
-<h2>Free plan</h2>
-<p>Free ($0): 1 active experiment, 5,000 tracked visits per month, live in-editor stats. Cookie-free and GDPR-friendly.</p>
-<h2>Paid licenses (one-time)</h2>
-<p><strong>Site License — $49 one-time:</strong> unlimited A/B tests, multi-step conversion goals (click / form submit / thank-you URL), UTM campaign targeting, 50,000 tracked visits per month, 1 custom domain.</p>
-<p><strong>Agency License — $149 one-time:</strong> unlimited client domains, white-label shareable client CRO report links (zero SplitCraft branding), CSV export, priority support.</p>
-<p>Licenses are one-time purchases via Polar.sh, bound to the domain(s) you activate them on. A Site License covers exactly 1 domain; an Agency License covers unlimited domains. Refunds are handled under Polar's terms — contact <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> and we will help.</p>
-<h2>Fair use</h2>
-<p>Do not use SplitCraft to track individuals, fingerprint visitors, or send us personal data. The service is provided "as is"; OmniLertLab is not liable for experiment outcomes or lost conversions.</p>`;
+// ---- Privacy / Terms ----
+// Served as static pages from src/web/ (Subagent 2). The old inline
+// placeholders were deleted when the real site was deployed (2026-12-06).
 
 // ---- Router ----
 export default {
@@ -449,28 +592,50 @@ export default {
     if (path === "/health") {
       return json({ ok: true, service: "splitcraft", version: "1.0.0", time: new Date().toISOString() });
     }
-    if (path === "/") {
-      return json({
-        service: "SplitCraft",
-        by: "OmniLertLab (@omnilertlab)",
-        support: SUPPORT_EMAIL,
-        pricing: { free: "$0", site: "$49 one-time", agency: "$149 one-time" },
-        endpoints: ["POST /api/e", "GET /api/stats/:experimentId", "POST /api/license/activate", "GET /api/license/status", "POST /api/webhooks/polar", "GET /report/:token", "POST /api/component", "/privacy", "/terms"],
-      });
-    }
-    if (path === "/privacy") return legalPage("Privacy Policy", PRIVACY_BODY);
-    if (path === "/terms") return legalPage("Terms of Service", TERMS_BODY);
+    // ---- Public site (static, bundled from src/web/) ----
+    if (path === "/") return html(landingHtml);
+    if (path === "/privacy" || path === "/privacy/") return html(privacyHtml);
+    if (path === "/terms" || path === "/terms/") return html(termsHtml);
+    if (path === "/demo" || path === "/demo/") return html(demoHtml);
+    if (path === "/report/demo" || path === "/report/demo/") return html(reportDemoHtml);
+    if (path === "/assets/style.css") return textAsset(siteCss, "text/css; charset=utf-8");
+    if (path === "/assets/site.js") return textAsset(siteJs, "text/javascript; charset=utf-8");
+    if (path === "/favicon.svg") return textAsset(faviconSvg, "image/svg+xml");
+    // /report/:token is the dynamic HTML shell; it fetches its data from
+    // GET /api/reports/:token below. Exact /report/demo is handled above.
+    if (path.startsWith("/report/") && req.method === "GET") return html(reportShellHtml);
 
     // Public tracking + stats: strict CORS, zero KV writes.
     if (path === "/api/e" && req.method === "POST") return withCors(req, env, () => handleEvents(req, env));
     if (path.startsWith("/api/stats/") && req.method === "GET") {
       return withCors(req, env, () => handleStats(req, env, decodeURIComponent(path.slice("/api/stats/".length))));
     }
+    // Plugin API (api.ts): project-scoped experiments + per-experiment actions.
+    if (path.startsWith("/api/projects/") && path.endsWith("/experiments")) {
+      const projectId = decodeURIComponent(path.slice("/api/projects/".length, -"/experiments".length));
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(projectId)) return err("invalid project id", 400);
+      if (req.method === "GET") return withCors(req, env, () => handleListExperiments(env, projectId));
+      if (req.method === "POST") return withCors(req, env, () => handleCreateExperiment(req, env, projectId));
+    }
+    if (path.startsWith("/api/experiments/") && path.endsWith("/stats") && req.method === "GET") {
+      const expId = decodeURIComponent(path.slice("/api/experiments/".length, -"/stats".length));
+      return withCors(req, env, () => handleExperimentStats(env, expId));
+    }
+    if (path.startsWith("/api/experiments/") && path.endsWith("/promote") && req.method === "POST") {
+      const expId = decodeURIComponent(path.slice("/api/experiments/".length, -"/promote".length));
+      return withCors(req, env, () => handlePromote(req, env, expId));
+    }
+    if (path.startsWith("/api/experiments/") && path.endsWith("/report") && req.method === "POST") {
+      const expId = decodeURIComponent(path.slice("/api/experiments/".length, -"/report".length));
+      return withCors(req, env, () => handleCreateExperimentReport(env, expId));
+    }
     if (path === "/api/license/activate" && req.method === "POST") return withCors(req, env, () => handleLicenseActivate(req, env));
     if (path === "/api/license/status" && req.method === "GET") return withCors(req, env, () => handleLicenseStatus(req, env));
     if (path === "/api/report" && req.method === "POST") return withCors(req, env, () => handleCreateReport(req, env));
-    if (path.startsWith("/report/") && req.method === "GET") {
-      return withCors(req, env, () => handleReport(req, env, decodeURIComponent(path.slice("/report/".length))));
+    // Public share-report data (token is the secret; no origin gate — the
+    // report shell fetches this same-origin from splitcraft.yazduniaca.workers.dev).
+    if (path.startsWith("/api/reports/") && req.method === "GET") {
+      return handleReport(req, env, decodeURIComponent(path.slice("/api/reports/".length)));
     }
     if (path === "/api/component" && req.method === "POST") return withCors(req, env, () => handleGenerateComponent(req));
 

@@ -1,0 +1,481 @@
+/* SplitCraft plugin UI.
+ * Neutrals/backgrounds/text use ONLY Framer 3.0 CSS tokens (verified in
+ * node_modules/@framer/plugin/styles/framer.css: --framer-color-bg,
+ * --framer-color-bg-secondary, --framer-color-bg-tertiary,
+ * --framer-color-divider, --framer-color-text, --framer-color-text-secondary,
+ * --framer-color-text-tertiary, --framer-color-tint, --framer-color-tint-dimmed,
+ * --framer-color-control, --framer-color-control-hover).
+ * Theme selector verified from the same file: [data-framer-theme="dark"].
+ * The single exception is --sc-accent (#10B981, OmniLertLab emerald) used
+ * ONLY for the brand mark and the Bayesian winner bar — everything else is
+ * token-driven so Light/Dark parity is automatic. */
+
+:root {
+  --sc-accent: #10b981;
+}
+
+.sc {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 0 12px 12px;
+  gap: 10px;
+  background: var(--framer-color-bg);
+  color: var(--framer-color-text);
+  font-size: 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.sc-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--sc-accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.sc-title {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.sc-pill {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--framer-color-divider);
+  color: var(--framer-color-text-secondary);
+}
+.sc-pill.live {
+  color: var(--sc-accent);
+  border-color: var(--sc-accent);
+}
+
+.sc-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--framer-color-bg-secondary);
+  border: 1px solid var(--framer-color-divider);
+}
+
+.sc-icon-btn {
+  background: transparent;
+  border: 0;
+  color: var(--framer-color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  /* framer.css forces every button to 134px x 30px — override. */
+  width: auto;
+  height: auto;
+}
+
+/* framer.css forces every input to 134px wide with a grey background.
+ * The split slider must span the card and show Framer's native range track. */
+.sc-field input[type="range"] {
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+}
+/* Replace Framer's box-shadow track trick with a visible track + thumb
+ * in both themes, so the slider reads as a slider at a glance. */
+.sc-field input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--framer-color-bg-tertiary);
+}
+.sc-field input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--sc-accent);
+  margin-top: -5px;
+  box-shadow: none;
+}
+.sc-field input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--framer-color-bg-tertiary);
+}
+.sc-field input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: var(--sc-accent);
+  box-shadow: none;
+}
+
+.sc-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--framer-color-bg-secondary);
+  flex-shrink: 0;
+}
+.sc-tabs button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--framer-color-text-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sc-tabs button.active {
+  background: var(--framer-color-bg);
+  color: var(--framer-color-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.sc-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.sc-card {
+  background: var(--framer-color-bg-secondary);
+  border: 1px solid var(--framer-color-divider);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-card h2 {
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.sc-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-muted {
+  color: var(--framer-color-text-secondary);
+  margin: 2px 0 0;
+  line-height: 1.45;
+}
+
+.sc-fine {
+  color: var(--framer-color-text-tertiary);
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.sc-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--framer-color-divider);
+  color: var(--framer-color-text-secondary);
+  white-space: nowrap;
+}
+.sc-badge.ok {
+  color: var(--sc-accent);
+  border-color: var(--sc-accent);
+}
+.sc-badge.warn {
+  color: var(--framer-color-tint);
+  border-color: var(--framer-color-tint);
+}
+
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  /* framer.css forces every button to 134px x 30px — override. */
+  width: auto;
+  height: auto;
+}
+.sc-btn.secondary {
+  background: var(--framer-color-control);
+  border: 1px solid var(--framer-color-divider);
+  color: var(--framer-color-text);
+}
+.sc-btn.secondary:hover {
+  background: var(--framer-color-control-hover);
+}
+.sc-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--framer-color-divider);
+  color: var(--framer-color-text);
+}
+.sc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sc-warn {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  color: var(--framer-color-tint);
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.sc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 600;
+}
+.sc-field > span {
+  font-weight: 600;
+}
+.sc-field em {
+  font-weight: 400;
+  color: var(--framer-color-text-tertiary);
+}
+.sc-field input[type="text"],
+.sc-field input:not([type]) {
+  width: 100%;
+}
+
+.sc-seg {
+  display: flex;
+  gap: 4px;
+}
+.sc-seg button {
+  flex: 1;
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--framer-color-divider);
+  background: var(--framer-color-bg);
+  color: var(--framer-color-text-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sc-seg button.active {
+  border-color: var(--framer-color-tint);
+  color: var(--framer-color-tint);
+  background: var(--framer-color-tint-dimmed);
+}
+
+.sc-exp {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--framer-color-divider);
+  background: var(--framer-color-bg);
+  color: var(--framer-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.sc-exp.selected {
+  border-color: var(--framer-color-tint);
+}
+.sc-exp-name {
+  font-weight: 700;
+}
+
+.sc-prob-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.sc-prob-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--framer-color-bg-tertiary);
+  overflow: visible;
+  margin-top: 6px;
+}
+.sc-prob-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--sc-accent);
+}
+.sc-prob-bar i {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--framer-color-text-tertiary);
+}
+
+.sc-variants {
+  display: flex;
+  gap: 8px;
+}
+.sc-variant {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--framer-color-divider);
+  background: var(--framer-color-bg);
+}
+.sc-variant-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--framer-color-text-secondary);
+}
+.sc-variant strong {
+  font-size: 16px;
+}
+.sc-lift {
+  margin: 0;
+}
+.sc-lift .good {
+  color: var(--sc-accent);
+}
+.sc-lift .bad {
+  color: var(--framer-color-tint);
+}
+
+.sc-spark {
+  width: 100%;
+  height: 64px;
+}
+.sc-spark .bar-a {
+  fill: var(--framer-color-text-tertiary);
+}
+.sc-spark .bar-b {
+  fill: var(--sc-accent);
+}
+
+.sc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-plan {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sc-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--framer-color-divider);
+  background: var(--framer-color-bg);
+}
+.sc-price > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sc-status {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sc-status li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.sc-status li strong {
+  margin-left: auto;
+  text-align: right;
+  font-weight: 600;
+  color: var(--framer-color-text-secondary);
+}
+
+.sc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10;
+}
+.sc-modal {
+  background: var(--framer-color-bg);
+  border: 1px solid var(--framer-color-divider);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 320px;
+  width: 100%;
+}
+.sc-modal h2 {
+  font-size: 13px;
+  margin: 0;
+}
+.sc-modal p {
+  margin: 0;
+}

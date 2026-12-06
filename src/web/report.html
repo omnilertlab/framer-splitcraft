@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Client Report — SplitCraft</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<main>
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">Client CRO report</p>
+    <div id="report-loading"><p class="sub">Loading your report…</p></div>
+    <div id="report-body" style="display:none">
+      <div class="report-shell">
+        <h2 id="report-title">A/B test report</h2>
+        <p class="agency" id="report-meta"></p>
+        <div class="report-grid">
+          <div class="report-stat"><b class="num" id="r-visitors">—</b><span>Total visitors tested</span></div>
+          <div class="report-stat"><b class="num" id="r-lift">—</b><span>Lift, Variant B vs control</span></div>
+          <div class="report-stat"><b class="num" id="r-prob">—</b><span>Probability B beats A</span></div>
+        </div>
+        <div class="table-scroll">
+        <table class="compare" style="margin-top:0">
+          <thead><tr><th>Variant</th><th>Visitors</th><th>Conversions</th><th>Rate</th></tr></thead>
+          <tbody>
+            <tr><td>Variant A — control</td><td class="num" id="r-va">—</td><td class="num" id="r-ca">—</td><td class="num" id="r-ra">—</td></tr>
+            <tr><td>Variant B — challenger</td><td class="num" id="r-vb">—</td><td class="num" id="r-cb">—</td><td class="num" id="r-rb">—</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="color:#374151; margin-top:20px; font-size:15px" id="r-reco"></p>
+      </div>
+    </div>
+    <p class="fine">White-label report — no SplitCraft branding. Data served by the SplitCraft Worker; the report itself is the agency's.</p>
+  </div>
+</section>
+</main>
+<script>
+(function () {
+  var token = location.pathname.replace(/^\/report\//, "").replace(/\/$/, "");
+  var API = "https://splitcraft.yazduniaca.workers.dev";
+  function ncdf(x) {
+    var t = 1 / (1 + 0.2316419 * Math.abs(x));
+    var d = 0.3989423 * Math.exp(-(x * x) / 2);
+    var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return x > 0 ? 1 - p : p;
+  }
+  function prob(va, ca, vb, cb) {
+    var aA = ca + 1, bA = va - ca + 1, aB = cb + 1, bB = vb - cb + 1;
+    var mA = aA / (aA + bA), mB = aB / (aB + bB);
+    var vA = (aA * bA) / (Math.pow(aA + bA, 2) * (aA + bA + 1));
+    var vB = (aB * bB) / (Math.pow(aB + bB, 2) * (aB + bB + 1));
+    var se = Math.sqrt(vA + vB);
+    return se === 0 ? 0.5 : ncdf((mB - mA) / se);
+  }
+  fetch(API + "/api/reports/" + encodeURIComponent(token))
+    .then(function (r) { if (!r.ok) throw new Error("report not found"); return r.json(); })
+    .then(function (data) {
+      var a = data.a, b = data.b;
+      var p = prob(a.visitors, a.conversions, b.visitors, b.conversions);
+      var ra = a.visitors ? a.conversions / a.visitors : 0;
+      var rb = b.visitors ? b.conversions / b.visitors : 0;
+      var lift = ra === 0 ? 0 : (rb - ra) / ra;
+      document.getElementById("report-title").textContent = (data.experimentName || "A/B test") + " — report";
+      document.getElementById("report-meta").textContent = "Prepared for " + (data.clientName || "client") + " · " + (data.dateRange || "");
+      document.getElementById("r-visitors").textContent = (a.visitors + b.visitors).toLocaleString();
+      document.getElementById("r-lift").textContent = (lift >= 0 ? "+" : "") + (lift * 100).toFixed(1) + "%";
+      document.getElementById("r-prob").textContent = (p * 100).toFixed(1) + "%";
+      document.getElementById("r-va").textContent = a.visitors.toLocaleString();
+      document.getElementById("r-ca").textContent = a.conversions.toLocaleString();
+      document.getElementById("r-ra").textContent = (ra * 100).toFixed(2) + "%";
+      document.getElementById("r-vb").textContent = b.visitors.toLocaleString();
+      document.getElementById("r-cb").textContent = b.conversions.toLocaleString();
+      document.getElementById("r-rb").textContent = (rb * 100).toFixed(2) + "%";
+      document.getElementById("r-reco").textContent = p >= 0.95
+        ? "Recommendation: promote Variant B. At " + (p * 100).toFixed(1) + "% confidence — above the 95% bar — B is the clear winner."
+        : "Recommendation: keep collecting data. At " + (p * 100).toFixed(1) + "% confidence the test has not reached the 95% winner bar yet.";
+      document.getElementById("report-loading").style.display = "none";
+      document.getElementById("report-body").style.display = "block";
+    })
+    .catch(function () {
+      document.getElementById("report-loading").innerHTML =
+        '<p class="sub">This report link is not available yet — it may have expired, or the SplitCraft Worker is not live yet. See the <a href="/report/demo">demo report</a> instead.</p>';
+    });
+})();
+</script>
+</body>
+</html>

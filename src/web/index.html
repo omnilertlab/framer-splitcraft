@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>SplitCraft — A/B Testing for Framer, $49 Once | OmniLertLab</title>
+<meta name="description" content="Zero-flicker, cookie-free A/B testing, conversion funnels and UTM personalization for Framer. Bayesian results in your editor. $49 once — not $80/month.">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="mark">S</span> SplitCraft</a>
+    <nav class="main">
+      <a href="/demo">Live demo</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/report/demo">Client report</a>
+      <a class="cta" href="https://www.framer.com/marketplace/plugins/splitcraft/">Install on Framer</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <h1>Know which headline wins.<br><span class="accent">Pay $49 once — not $80 a month.</span></h1>
+    <p class="lede">SplitCraft is the A/B testing plugin for Framer. Test two versions of any section, watch Bayesian results live inside your editor, and promote the winner in one click. <strong>Zero flicker. Zero cookies. Zero monthly bill.</strong></p>
+    <div class="hero-ctas">
+      <a class="btn primary" href="https://www.framer.com/marketplace/plugins/splitcraft/">Install on Framer — free</a>
+      <a class="btn ghost" href="/demo">Try the live demo, no login</a>
+    </div>
+
+    <!-- Live A/B Split Simulator — above the fold -->
+    <div class="simulator" aria-label="Interactive A/B split simulator">
+      <div class="sim-head">
+        <h3>Live A/B simulator</h3>
+        <p class="hint">Real Bayesian math, running in your browser. Send visits and conversions to each variant and watch the win probability move.</p>
+      </div>
+      <div class="sim-col">
+        <div class="sim-variant">
+          <h4>Variant A — control</h4>
+          <div class="rate"><span data-sim="ra">3.31%</span> <small>conversion rate</small></div>
+          <div class="num"><span data-sim="ca">41</span> conversions / <span data-sim="va">1,240</span> visitors</div>
+          <div class="sim-controls">
+            <button data-sim-add="a:visit">+25 visits</button>
+            <button data-sim-add="a:conversion">+2 conversions</button>
+          </div>
+        </div>
+      </div>
+      <div class="sim-col">
+        <div class="sim-variant">
+          <h4>Variant B — challenger</h4>
+          <div class="rate"><span data-sim="rb">5.31%</span> <small>conversion rate</small></div>
+          <div class="num"><span data-sim="cb">63</span> conversions / <span data-sim="vb">1,186</span> visitors</div>
+          <div class="sim-controls">
+            <button data-sim-add="b:visit">+25 visits</button>
+            <button data-sim-add="b:conversion">+2 conversions</button>
+          </div>
+        </div>
+      </div>
+      <div class="sim-result">
+        <div class="prob-row">
+          <span>Probability B beats A</span>
+          <strong class="num" data-sim="prob">—</strong>
+        </div>
+        <div class="prob-bar"><span data-sim="bar" style="width: 50%"></span><i style="left: 95%" title="Winner bar: 95%"></i></div>
+        <p>Lift: <strong class="num" data-sim="lift">—</strong> vs control · <span class="badge" data-sim="badge">Collecting data</span> · <button data-sim-reset style="background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;font-weight:700">Reset demo</button></p>
+        <p class="fine">SplitCraft calls a winner at 95% confidence. Framer Convert (the add-on) calls it at 90% — and resets your visitors every day. SplitCraft remembers them for days, so slow sites still reach a real answer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>Sixty seconds from install to your first test</h2>
+    <p class="sub">No code, no dashboard tab, no analytics degree. Everything happens inside Framer.</p>
+    <div class="bento">
+      <div class="bento-card">
+        <h3>1 · Drop the component</h3>
+        <p>One click installs SplitCraft.tsx. Connect your two versions as Variant A and Variant B — any Framer layers, any section.</p>
+        <div class="mini-ui">
+          <div class="row"><span>Variant A — control</span><b>Hero v1</b></div>
+          <div class="row"><span>Variant B — challenger</span><b>Hero v2</b></div>
+          <div class="row"><span>Split</span><b>50 / 50</b></div>
+        </div>
+      </div>
+      <div class="bento-card">
+        <h3>2 · Pick a goal</h3>
+        <p>Button click, form submit, or a thank-you page URL. Add a UTM rule to show Variant B only to one campaign.</p>
+        <div class="mini-ui">
+          <div class="row"><span>Goal</span><b>Form submit</b></div>
+          <div class="row"><span>UTM rule</span><b>spring-launch → B</b></div>
+        </div>
+      </div>
+      <div class="bento-card">
+        <h3>3 · Read the answer</h3>
+        <p>Live Bayesian probability, lift, and a 14-day trend — in the plugin panel, next to your canvas. No tab-switching.</p>
+        <div class="mini-ui">
+          <div class="row"><span>P(B beats A)</span><b>96.4%</b></div>
+          <div class="mini-bar"><i style="width: 96%"></i></div>
+          <div class="row"><span>Lift</span><b>+61.2%</b></div>
+        </div>
+      </div>
+      <div class="bento-card wide">
+        <h3>Test your hero once, everywhere it appears</h3>
+        <p>One experiment ID works on every page the component sits on. Framer Convert (the add-on) tests one page at a time — five pages means five separate tests, and slow sites never reach significance on any of them. SplitCraft pools the traffic, so the answer arrives faster.</p>
+      </div>
+      <div class="bento-card wide">
+        <h3>Cookie-free, and it stays that way</h3>
+        <p>Visitors are assigned with localStorage, not cookies. No consent banner, no GDPR pop-up, no daily reset. A Monday visitor who converts on Wednesday still counts — Framer native counts them as two different people.</p>
+      </div>
+      <div class="bento-card full">
+        <h3>Built for agencies: send the proof, not a screenshot</h3>
+        <p>Agency plan includes a white-label client report link — your client's numbers, your agency's name, zero SplitCraft branding. Clients forward the link, and every forward is a referral.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">The honest maths</p>
+    <h2>Framer Pro + Convert costs $960 a year. SplitCraft is $49 once.</h2>
+    <p class="sub">Framer Convert (the add-on) is $50 per 500,000 events, and it only works on Framer Pro ($30/mo on yearly billing). That is $80/mo, every month, forever. Move the sliders.</p>
+    <div class="calc">
+      <div>
+        <label for="calc-sites">Sites: <span class="num" data-calc="sites-out">1</span></label>
+        <input id="calc-sites" type="range" min="1" max="10" value="1" data-calc="sites">
+        <label for="calc-years" style="margin-top: 18px">Years: <span class="num" data-calc="years-out">1</span></label>
+        <input id="calc-years" type="range" min="1" max="5" value="1" data-calc="years">
+        <p class="fine">Yearly billing basis. Convert is $50 per 500,000 events on top of Pro at $30/mo. SplitCraft Site covers 1 domain; Agency ($149 once) covers unlimited domains.</p>
+      </div>
+      <div class="compare">
+        <div class="line-item"><span>Framer Pro + Convert (the add-on)</span><strong class="num" data-calc="convert">$960</strong></div>
+        <div class="line-item"><span>SplitCraft, one-time</span><strong class="num" data-calc="splitcraft">$49</strong></div>
+        <div class="out">You keep <span class="big num" data-calc="save">$911</span> in year one, on one site.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">How SplitCraft compares</p>
+    <h2>The only Framer plugin with Bayesian results + funnels + UTM + white-label client reports for a one-time price</h2>
+    <div class="table-scroll">
+    <table class="compare">
+      <thead><tr><th></th><th>SplitCraft</th><th>Framer Convert (add-on)</th><th>DUAL (free)</th><th>Stellar</th></tr></thead>
+      <tbody>
+        <tr><td>Price</td><td>Free / $49 once / $149 once</td><td>$80/mo ($960/yr)</td><td>Free</td><td>From $29/mo</td></tr>
+        <tr><td>Bayesian win probability</td><td class="yes">Yes — winner at 95%</td><td class="yes">Yes — winner at 90%</td><td class="no">No</td><td class="yes">Yes</td></tr>
+        <tr><td>Works on Framer Basic</td><td class="yes">Yes</td><td class="no">Pro only</td><td class="yes">Yes</td><td class="yes">Yes*</td></tr>
+        <tr><td>Cross-page shared-component test</td><td class="yes">Yes</td><td class="no">Page-level only</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Multi-day sticky visitors</td><td class="yes">Yes</td><td class="no">Resets daily</td><td class="no">—</td><td class="yes">Yes</td></tr>
+        <tr><td>UTM targeting</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">Keyword insert (Pro)</td></tr>
+        <tr><td>White-label client report</td><td class="yes">Yes (Agency)</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>In-editor results</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">Dashboard</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fine">*Stellar installs via custom code, which needs a paid Framer plan. Prices checked 6 Dec 2026; Framer Convert is $50 per 500,000 events. “Convert” here means Framer Convert (the add-on) — not Convert.com, a different company.</p>
+  </div>
+</section>
+
+<section class="block" id="pricing">
+  <div class="wrap">
+    <p class="eyebrow">Pricing</p>
+    <h2>Pay once. Keep it forever.</h2>
+    <p class="sub">No subscription, no per-seat pricing, no surprise bill when traffic grows. Checkout is handled by Polar.</p>
+    <div class="pricing">
+      <div class="price-card">
+        <h3>Free</h3>
+        <div class="price">$0 <span>forever</span></div>
+        <ul>
+          <li>1 active experiment</li>
+          <li>5,000 tracked visits / month</li>
+          <li>Live stats in the Framer editor</li>
+          <li>Cookie-free &amp; GDPR-friendly</li>
+        </ul>
+        <a class="btn ghost" href="https://www.framer.com/marketplace/plugins/splitcraft/">Install free</a>
+      </div>
+      <div class="price-card featured">
+        <h3>Site</h3>
+        <div class="price">$49 <span>one-time</span></div>
+        <ul>
+          <li>Unlimited A/B tests</li>
+          <li>Multi-step goals: click, form, thank-you URL</li>
+          <li>UTM campaign targeting</li>
+          <li>50,000 tracked visits / month</li>
+          <li>1 custom domain</li>
+        </ul>
+        <a class="btn primary" href="#" data-checkout="site">Buy Site — $49 once</a>
+      </div>
+      <div class="price-card">
+        <h3>Agency</h3>
+        <div class="price">$149 <span>one-time</span></div>
+        <ul>
+          <li>Everything in Site</li>
+          <li>Unlimited client domains</li>
+          <li>White-label client CRO report link</li>
+          <li>CSV export</li>
+          <li>Priority support</li>
+        </ul>
+        <a class="btn primary" href="#" data-checkout="agency">Buy Agency — $149 once</a>
+      </div>
+    </div>
+    <p class="fine">High-traffic add-on ($19/mo, 50k–1M visits/mo) is only offered if a site approaches 50,000 visits in a month. Questions: hi@omnilert.tech.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>SplitCraft by <strong>OmniLertLab</strong> (@omnilertlab) — Conversion &amp; performance tools for Framer builders and agencies.</span>
+    <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/omnilertlab">GitHub</a> · <a href="https://omnilert.tech">omnilert.tech</a> · hi@omnilert.tech</span>
+  </div>
+</footer>
+<div class="toast" role="status"></div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

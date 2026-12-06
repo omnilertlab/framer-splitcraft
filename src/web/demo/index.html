@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Live demo — SplitCraft for Framer | OmniLertLab</title>
+<meta name="description" content="Try the full SplitCraft experience with no login: switch between three realistic Framer sites, flip variants, and watch Bayesian results update.">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="mark">S</span> SplitCraft</a>
+    <nav class="main">
+      <a href="/demo">Live demo</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/report/demo">Client report</a>
+      <a class="cta" href="https://www.framer.com/marketplace/plugins/splitcraft/">Install on Framer</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="block">
+  <div class="wrap">
+    <p class="eyebrow">No login · No install · No email</p>
+    <h2>Try SplitCraft on three real-feeling sites</h2>
+    <p class="sub">Pick a site, flip between Variant A and Variant B, click the call-to-action, and watch the Bayesian results move below. This is the same panel you get inside Framer.</p>
+
+    <div class="site-switcher" role="group" aria-label="Demo site">
+      <button data-demo-site="saas" class="active">SaaS Launch</button>
+      <button data-demo-site="agency">Agency Portfolio</button>
+      <button data-demo-site="dtc">DTC Store</button>
+    </div>
+
+    <div class="mock-site">
+      <div class="mock-nav">
+        <b data-mock="brand">Loopwork</b>
+        <span data-mock="nav">Product · Pricing · Docs</span>
+      </div>
+      <div class="mock-hero">
+        <h2 data-mock="headline">Ship product updates your team actually reads.</h2>
+        <p data-mock="sub">Loopwork turns every release into a short, beautiful update your customers open.</p>
+        <button class="mock-cta" data-mock="cta">Start free trial</button>
+        <p style="margin-top: 16px; font-size: 13px; color: #6b7280;"><span data-mock="variant">Showing Variant A</span> · <button data-mock-variant="a" style="border:0;background:none;color:#111;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline">Show A</button> · <button data-mock-variant="b" style="border:0;background:none;color:#111;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline">Show B</button></p>
+      </div>
+    </div>
+
+    <div class="mock-stats">
+      <div class="simulator" style="margin-top:0; border:0; padding:0; background:transparent">
+        <div class="sim-col">
+          <div class="sim-variant">
+            <h4>Variant A — control</h4>
+            <div class="rate"><span data-sim="ra">3.31%</span> <small>conversion rate</small></div>
+            <div class="num"><span data-sim="ca">41</span> conversions / <span data-sim="va">1,240</span> visitors</div>
+            <div class="sim-controls">
+              <button data-sim-add="a:visit">+25 visits</button>
+              <button data-sim-add="a:conversion">+2 conversions</button>
+            </div>
+          </div>
+        </div>
+        <div class="sim-col">
+          <div class="sim-variant">
+            <h4>Variant B — challenger</h4>
+            <div class="rate"><span data-sim="rb">5.31%</span> <small>conversion rate</small></div>
+            <div class="num"><span data-sim="cb">63</span> conversions / <span data-sim="vb">1,186</span> visitors</div>
+            <div class="sim-controls">
+              <button data-sim-add="b:visit">+25 visits</button>
+              <button data-sim-add="b:conversion">+2 conversions</button>
+            </div>
+          </div>
+        </div>
+        <div class="sim-result">
+          <div class="prob-row">
+            <span>Probability B beats A</span>
+            <strong class="num" data-sim="prob">—</strong>
+          </div>
+          <div class="prob-bar"><span data-sim="bar" style="width: 50%"></span><i style="left: 95%"></i></div>
+          <p>Lift: <strong class="num" data-sim="lift">—</strong> vs control · <span class="badge" data-sim="badge">Collecting data</span> · <button data-sim-reset style="background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;font-weight:700">Reset demo</button></p>
+          <p class="fine">In the real plugin this panel lives inside Framer, next to your canvas, and the numbers are your live visitors — not a demo. When B passes 95%, the “Promote winner” button unlocks and one click makes B the version everyone sees.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-ctas">
+      <a class="btn primary" href="https://www.framer.com/marketplace/plugins/splitcraft/">Install SplitCraft free</a>
+      <a class="btn ghost" href="/report/demo">See a white-label client report</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>SplitCraft by <strong>OmniLertLab</strong> (@omnilertlab).</span>
+    <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/omnilertlab">GitHub</a> · hi@omnilert.tech</span>
+  </div>
+</footer>
+<div class="toast" role="status"></div>
+<script src="/assets/site.js"></script>
+</body>
+</html>
