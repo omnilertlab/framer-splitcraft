@@ -8,6 +8,14 @@ winner math, cross-page shared-component tests, and white-label client CRO
 reports, for a **one-time price** instead of $80/mo forever (Framer Pro +
 Convert add-on = $960/yr).
 
+## Live links
+
+- **Production Worker:** https://splitcraft.yazduniaca.workers.dev — live (`GET /health` returns `{"ok":true}`)
+- **Interactive demo:** https://splitcraft.yazduniaca.workers.dev/demo — coming soon (static site deploy pending; currently returns 404)
+- **White-label report preview:** https://splitcraft.yazduniaca.workers.dev/report/demo — coming soon (same deploy)
+- **Framer Marketplace:** coming soon — the listing URL will be added here once SplitCraft is published (do not invent one)
+- **Privacy:** https://splitcraft.yazduniaca.workers.dev/privacy · **Terms:** https://splitcraft.yazduniaca.workers.dev/terms
+
 ## Pricing
 
 | Plan | Price | What you get |
@@ -33,7 +41,7 @@ Buy: [Site License ($49)](https://buy.polar.sh/polar_cl_SaXQUr386VhheF7dQLteuxWz
   template the plugin generates into your Framer project (fixed, versioned
   runtime text — never fetched-and-executed remote code, no secrets inside).
 - `plugin/` — the Framer 3.0 plugin UI (Tests / Results / License & Setup).
-- `src/web/` — flagship landing page, interactive `/demo`, white-label reports.
+- `src/web/` — flagship landing page, interactive `/demo`, white-label reports (static site not yet deployed to the Worker — `/demo` and `/report/demo` currently 404; see Live links above).
 
 ## Architecture & free-tier discipline
 
