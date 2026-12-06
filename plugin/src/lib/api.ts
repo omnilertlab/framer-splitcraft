@@ -16,6 +16,9 @@ export interface Experiment {
   utmRule?: string
   status: "running" | "paused" | "winner"
   createdAt: string
+  /** FIX2 (D4): true for experiments created while the Worker was
+   * unreachable — stored in this browser only, never synced to the server. */
+  local?: boolean
 }
 
 export interface VariantStats {
@@ -79,6 +82,13 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   })
   if (!res.ok) throw new Error(`Worker ${res.status} on ${path}`)
   return (await res.json()) as T
+}
+
+/** FIX2 (D3): CORS-enabled liveness probe. The panel used to infer
+ * liveness from fetchExperiments, whose preflight failed from the plugin
+ * iframe for disallowed origins; /api/health is the cheap, explicit probe. */
+export async function fetchHealth(): Promise<{ ok: boolean }> {
+  return api<{ ok: boolean }>("/api/health")
 }
 
 export async function fetchExperiments(projectId: string): Promise<Experiment[]> {

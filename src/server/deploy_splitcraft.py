@@ -24,6 +24,7 @@ import subprocess
 import sys
 import urllib.request
 import uuid
+import glob
 
 sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
 from dynamic_credentials import add_surrogate_to_request, read_json_response
@@ -63,6 +64,14 @@ def main():
     # Public site JS: index.js imports it as "../dist/site-js.txt" (text
     # loader) because .js must stay a code loader for the Worker bundle.
     subprocess.run(["cp", f"{BASE}/src/web/assets/site.js", f"{BASE}/src/server/dist/site-js.txt"], check=True)
+    # Plugin dev preview: same trick — copy the hashed preview bundle to
+    # stable .txt names (index.js imports ../dist/plugin-dev-{js,css}.txt).
+    # Glob keeps this working when content hashes change on rebuild.
+    mjs = glob.glob(f"{BASE}/plugin/dist-preview/index-*.mjs")
+    css = glob.glob(f"{BASE}/plugin/dist-preview/assets/index-*.css")
+    assert len(mjs) == 1 and len(css) == 1, f"plugin preview bundle mismatch: {mjs} {css}"
+    subprocess.run(["cp", mjs[0], f"{BASE}/src/server/dist/plugin-dev-js.txt"], check=True)
+    subprocess.run(["cp", css[0], f"{BASE}/src/server/dist/plugin-dev-css.txt"], check=True)
     r = subprocess.run(
         [ESBUILD, src, "--bundle", "--format=esm", "--platform=browser",
          "--target=es2022", "--loader:.template=text",

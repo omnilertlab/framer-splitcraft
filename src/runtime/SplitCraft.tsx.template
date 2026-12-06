@@ -15,6 +15,11 @@ const SPLIT_B = {{SPLIT_B}} // traffic share for Variant B, 0..1
 const GOAL = "{{GOAL}}" // "click" | "form" | "url"
 const UTM_RULE = {{UTM_RULE_JSON}} // e.g. {"utm_campaign":"launch"} or null
 const GOAL_URL = "{{GOAL_URL}}" // thank-you URL substring for goal "url", else ""
+// FIX2 (D2): always declared — "A" | "B" when a winner was promoted, else
+// null. The plugin generator emits the same always-declared const (lowercase
+// "a"/"b" there); this template uses uppercase to match its own A/B variant
+// convention. Never reference an undeclared PROMOTED_WINNER.
+const PROMOTED_WINNER = {{PROMOTED_WINNER_JSON}}
 
 function hash32(s) {
     let h = 2166136261
@@ -77,6 +82,8 @@ export default function SplitCraft(props) {
     // layout flash: the assigned variant is what paints first.
     const [variant] = React.useState(() => {
         if (typeof window === "undefined") return "A"
+        // A promoted winner renders statically for 100% of visitors.
+        if (PROMOTED_WINNER === "A" || PROMOTED_WINNER === "B") return PROMOTED_WINNER
         let v = "A"
         if (utmMatches()) {
             const key = getVisitorKey()

@@ -1,0 +1,97 @@
+[
+  {
+    "name": "simulator-interaction",
+    "before": {
+      "prob": "99.2%",
+      "rb": "5.31%",
+      "ra": "3.31%",
+      "lift": "+60.7%",
+      "badge": "Winner — 95% confident",
+      "cb": "63"
+    },
+    "after": {
+      "prob": "99.8%",
+      "rb": "5.63%",
+      "ra": "3.24%",
+      "lift": "+73.7%",
+      "badge": "Winner — 95% confident",
+      "cb": "67"
+    },
+    "reset": {
+      "prob": "99.2%",
+      "rb": "5.31%",
+      "ra": "3.31%",
+      "lift": "+60.7%",
+      "badge": "Winner — 95% confident",
+      "cb": "63"
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "calculator-interaction",
+    "before": {
+      "save": "$911",
+      "convert": "$960",
+      "split": "$49",
+      "sitesOut": "1",
+      "yearsOut": "1"
+    },
+    "after": {
+      "save": "$14,251",
+      "convert": "$14,400",
+      "split": "$149",
+      "sitesOut": "5",
+      "yearsOut": "3"
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "demo-switcher-interaction",
+    "saas": {
+      "brand": "Loopwork",
+      "headline": "Ship product updates your team actually reads.",
+      "sub": "Loopwork turns every release into a short, beautiful update your customers open.",
+      "cta": "Start free trial",
+      "variant": "Showing Variant A"
+    },
+    "agency": {
+      "brand": "Northwind Studio",
+      "headline": "We build websites that win clients.",
+      "sub": "A Framer studio for founders who need a site that sells, not just looks good.",
+      "cta": "Book a free call",
+      "variant": "Showing Variant A"
+    },
+    "dtc": {
+      "brand": "Trail & Pine",
+      "headline": "Trail coffee, roasted small and shipped fresh.",
+      "sub": "Single-origin beans, roasted in small batches every Tuesday. Free shipping over $35.",
+      "cta": "Shop the roast",
+      "variant": "Showing Variant A"
+    },
+    "variantB": {
+      "brand": "Trail & Pine",
+      "headline": "Coffee that tastes like the trail you hiked.",
+      "sub": "Single-origin beans, roasted in small batches every Tuesday. Free shipping over $35.",
+      "cta": "Shop the roast",
+      "variant": "Showing Variant B"
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "plugin-failed-requests",
+    "failed": [
+      "net::ERR_CERT_AUTHORITY_INVALID :: https://framerusercontent.com/assets/7lw0VWkeXrGYJT05oB3DsFy8BaY.woff2",
+      "net::ERR_FAILED :: https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments",
+      "net::ERR_FAILED :: https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats",
+      "net::ERR_FAILED :: https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1"
+    ]
+  },
+  {
+    "name": "mobile-table-scroll",
+    "found": true,
+    "overflowX": "auto",
+    "scrollW": 560,
+    "clientW": 342,
+    "scrollable": true
+  }
+]

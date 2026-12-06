@@ -4,7 +4,7 @@
 // (caches.default) for config/license reads, atomic D1 upserts for stats.
 // Target: Worker CPU p99 < 10ms. No cron triggers on this Worker.
 import { bayesianSummary } from "./bayes.js";
-import { generateSplitCraftComponent, tierForBenefitId, TIERS } from "./generator.js";
+import { generateSplitCraftComponent, tierForBenefitId, TIERS, RUNTIME_VERSION } from "./generator.js";
 import templateText from "../../runtime/SplitCraft.tsx.template";
 // Public site (Subagent 2, src/web/) bundled as text via esbuild loaders
 // (.html/.css/.svg=text; site.js copied to dist/site-js.txt by the deploy
@@ -18,6 +18,22 @@ import termsHtml from "../../web/terms/index.html";
 import siteCss from "../../web/assets/style.css";
 import siteJs from "../dist/site-js.txt";
 import faviconSvg from "../../web/favicon.svg";
+// Framer dev-plugin preview (Subagent 1e): production build of the plugin,
+// served under /plugin-dev/ so Yuto's Chrome can load it in Framer's
+// "Open Development Plugin" flow. The .mjs/.css are copied to stable .txt
+// names by the deploy script (same trick as site.js, since .js must stay a
+// code loader for the Worker bundle).
+import pluginDevHtmlRaw from "../../../plugin/dist-preview/index.html";
+import pluginDevJs from "../dist/plugin-dev-js.txt";
+import pluginDevCss from "../dist/plugin-dev-css.txt";
+import pluginDevIcon from "../../../plugin/dist-preview/icon.svg";
+
+// The preview was built with base './', so its asset refs are relative to
+// the preview root; rewrite them to the stable /plugin-dev/* routes.
+const pluginDevHtml = pluginDevHtmlRaw
+  .replace(/src="\.\/[^"]*\.mjs"/, 'src="/plugin-dev/index.mjs"')
+  .replace(/href="\.\/assets\/[^"]*\.css"/, 'href="/plugin-dev/index.css"')
+  .replace(/href="\.\/icon\.svg"/, 'href="/plugin-dev/icon.svg"');
 
 const POLAR_ORG_ID = "519cee5f-791a-4186-88a7-e9e62c417316";
 const POLAR_BENEFIT_SITE = "4253c7b0-5a19-42f7-ad7d-7418acf3472e";
@@ -68,13 +84,19 @@ async function sha256Hex(s) {
 // ---- CORS: strict allowlist ----
 // Allowed: *.framer.website (published test sites), *.framer.com / *.framer.app
 // (editor + plugin iframe), localhost (dev), and any domain bound to a license.
+// FIX2 (D3): bare "framer.com" did NOT match the old endsWith(".framer.com")
+// check (no leading dot), and *.framerusercontent.com (plugin sandbox
+// origins) was missing entirely — the plugin iframe's preflight got 403
+// "origin not allowed", so the panel fell back to demo mode even though the
+// Worker was live. Every Framer-owned host is now listed explicitly.
 async function corsHeaders(req, env) {
   const origin = req.headers.get("Origin");
   if (!origin) return {}; // non-browser callers (curl, sendBeacon w/o Origin) handled by body checks
   let host = null;
   try { host = new URL(origin).hostname.toLowerCase(); } catch { return null; }
-  const free = host === "localhost" || host.endsWith(".framer.website") ||
-    host.endsWith(".framer.com") || host.endsWith(".framer.app");
+  const free = host === "localhost" || host === "framer.com" || host === "www.framer.com" ||
+    host.endsWith(".framer.com") || host.endsWith(".framer.app") ||
+    host.endsWith(".framer.website") || host.endsWith(".framerusercontent.com");
   if (free) return corsOK(origin);
   const row = await env.DB.prepare("SELECT domain FROM domain_bindings WHERE domain = ?").bind(host).first();
   if (row) return corsOK(origin);
@@ -570,10 +592,10 @@ async function handleGenerateComponent(req) {
   try { body = await req.json(); } catch { return err("invalid JSON", 400); }
   try {
     const content = generateSplitCraftComponent(
-      { experimentId: body.experimentId, splitB: body.splitB, goal: body.goal, utmRule: body.utmRule ?? null, goalUrl: body.goalUrl || "" },
+      { experimentId: body.experimentId, splitB: body.splitB, goal: body.goal, utmRule: body.utmRule ?? null, goalUrl: body.goalUrl || "", winner: body.winner ?? null },
       templateText
     );
-    return json({ ok: true, filename: "SplitCraft.tsx", runtime_version: "1.0.0", content });
+    return json({ ok: true, filename: "SplitCraft.tsx", runtime_version: RUNTIME_VERSION, content });
   } catch (e) {
     return err(e.message, 400);
   }
@@ -590,7 +612,13 @@ export default {
     const path = url.pathname;
 
     if (path === "/health") {
-      return json({ ok: true, service: "splitcraft", version: "1.0.0", time: new Date().toISOString() });
+      return json({ ok: true, service: "splitcraft", version: "1.0.1", time: new Date().toISOString() });
+    }
+    // FIX2 (D3): CORS-enabled health probe for the plugin panel. /health
+    // above has no CORS headers, so a cross-origin fetch from the plugin
+    // iframe cannot read it; /api/health goes through withCors.
+    if (path === "/api/health" && req.method === "GET") {
+      return withCors(req, env, () => json({ ok: true, service: "splitcraft", version: "1.0.1", time: new Date().toISOString() }));
     }
     // ---- Public site (static, bundled from src/web/) ----
     if (path === "/") return html(landingHtml);
@@ -601,11 +629,23 @@ export default {
     if (path === "/assets/style.css") return textAsset(siteCss, "text/css; charset=utf-8");
     if (path === "/assets/site.js") return textAsset(siteJs, "text/javascript; charset=utf-8");
     if (path === "/favicon.svg") return textAsset(faviconSvg, "image/svg+xml");
+    // Framer dev-plugin preview (see PLUGIN_DEV.md). No collisions: these
+    // live under /plugin-dev/*, distinct from /assets/* and /api/*.
+    if (path === "/plugin-dev" || path === "/plugin-dev/" || path === "/plugin-dev/index.html") return html(pluginDevHtml);
+    if (path === "/plugin-dev/index.mjs") return textAsset(pluginDevJs, "text/javascript; charset=utf-8");
+    if (path === "/plugin-dev/index.css") return textAsset(pluginDevCss, "text/css; charset=utf-8");
+    if (path === "/plugin-dev/icon.svg") return textAsset(pluginDevIcon, "image/svg+xml");
     // /report/:token is the dynamic HTML shell; it fetches its data from
     // GET /api/reports/:token below. Exact /report/demo is handled above.
     if (path.startsWith("/report/") && req.method === "GET") return html(reportShellHtml);
 
     // Public tracking + stats: strict CORS, zero KV writes.
+    // CORS preflight (OPTIONS) — MUST sit before the method-gated /api/*
+    // routes below: every branch there is GET/POST-gated, so without this
+    // OPTIONS fell through to the bare 404 with no CORS headers (B3).
+    if (req.method === "OPTIONS" && path.startsWith("/api/")) {
+      return withCors(req, env, () => new Response(null, { status: 204 }));
+    }
     if (path === "/api/e" && req.method === "POST") return withCors(req, env, () => handleEvents(req, env));
     if (path.startsWith("/api/stats/") && req.method === "GET") {
       return withCors(req, env, () => handleStats(req, env, decodeURIComponent(path.slice("/api/stats/".length))));

@@ -3,7 +3,7 @@
 // Only structured data is interpolated (experiment ID, split, goal, UTM rule).
 // Never user-supplied HTML/JS. No secrets — code files are publicly hosted.
 
-export const RUNTIME_VERSION = "1.0.0";
+export const RUNTIME_VERSION = "1.0.1";
 
 // In the Worker bundle the template is inlined at build time via the
 // TEMPLATE_TEXT placeholder (deploy script replaces it). In Node tests,
@@ -15,6 +15,9 @@ export function generateSplitCraftComponent(opts, templateText) {
     goal = "click",
     utmRule = null,
     goalUrl = "",
+    // FIX2 (D2): promoted winner ("a" | "b"), rendered statically for 100%
+    // of visitors. Template declares PROMOTED_WINNER unconditionally.
+    winner = null,
   } = opts || {};
 
   if (!experimentId || !/^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/.test(experimentId)) {
@@ -36,6 +39,9 @@ export function generateSplitCraftComponent(opts, templateText) {
       }
     }
   }
+  if (winner !== null && winner !== "a" && winner !== "b") {
+    throw new Error('winner must be "a", "b" or null');
+  }
 
   const esc = (s) => JSON.stringify(String(s)).slice(1, -1); // safe JS string escape
   return templateText
@@ -44,7 +50,8 @@ export function generateSplitCraftComponent(opts, templateText) {
     .replaceAll("{{SPLIT_B}}", String(splitB))
     .replaceAll("{{GOAL}}", esc(goal))
     .replaceAll("{{UTM_RULE_JSON}}", utmRule ? JSON.stringify(utmRule) : "null")
-    .replaceAll("{{GOAL_URL}}", esc(goalUrl));
+    .replaceAll("{{GOAL_URL}}", esc(goalUrl))
+    .replaceAll("{{PROMOTED_WINNER_JSON}}", winner ? JSON.stringify(winner.toUpperCase()) : "null");
 }
 
 // Tier entitlements (SPEC §2). Single source of truth for gating.

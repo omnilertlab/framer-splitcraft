@@ -83,6 +83,14 @@
   border: 1px solid var(--framer-color-divider);
 }
 
+/* FIX2 (D7): the notice text is a flex child — without min-width: 0 it
+ * refused to shrink and the "Worker not reachable…" banner truncated at
+ * the panel's ~360px width. Long words/URLs may break anywhere. */
+.sc-notice span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .sc-icon-btn {
   background: transparent;
   border: 0;
@@ -330,6 +338,27 @@
 }
 .sc-exp-name {
   font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* FIX2 (D7): badge + meta wrap as a unit with a real gap, so "Running" and
+ * "B 50% · click" can never run together on a narrow panel. */
+.sc-exp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* FIX2 (D6): experiment ID — click to copy. Dotted underline marks it as
+ * interactive; long ids may wrap instead of truncating. */
+.sc-exp-id {
+  cursor: pointer;
+  color: var(--framer-color-text-tertiary);
+  font-size: 11px;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
 }
 
 .sc-prob-head {
@@ -449,6 +478,10 @@
   text-align: right;
   font-weight: 600;
   color: var(--framer-color-text-secondary);
+  /* FIX2 (D7): long status values (e.g. a bound-domain list) wrap instead
+   * of truncating the bottom status line. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sc-modal-backdrop {

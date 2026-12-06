@@ -54,7 +54,7 @@ function lgamma(x) {
 const GL_X = [], GL_W = [];
 (function gaussLegendre64() {
   const n = 64;
-  for (let i = 0; i < (n + 1) / 2; i++) {
+  for (let i = 0; i < n / 2; i++) {
     let z = Math.cos(Math.PI * (i + 0.75) / (n + 0.5));
     let pp = 0;
     for (let it = 0; it < 100; it++) {

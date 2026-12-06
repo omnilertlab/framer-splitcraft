@@ -31,6 +31,7 @@ import {
   createExperiment,
   createShareReport,
   fetchExperiments,
+  fetchHealth,
   fetchStats,
   licenseStatus,
   promoteWinner,
@@ -41,12 +42,19 @@ import {
   type LicenseStatus,
   type Tier,
 } from "./lib/api.ts"
+import { canPromote, countActiveRealExperiments } from "./lib/gating.ts"
 import { buildSplitCraftComponent } from "./lib/componentTemplate.ts"
 import { useCustomCode } from "./hooks/useCustomCode.ts"
 import { useCanMutate } from "./hooks/useCanMutate.ts"
 
 const LICENSE_KEY_STORAGE = "splitcraft_license_key"
 const PLUGIN_DATA_PROJECT_KEY = "sc_project_id"
+// FIX2 (D4): local-only experiments created while the Worker is unreachable
+// are persisted here (same localStorage the license key already uses) so
+// they survive an editor reload. They are labelled "Local only" and are
+// NEVER auto-synced — the server mints its own ids, so a local experiment
+// must be recreated once the Worker is back.
+const LOCAL_EXPERIMENTS_KEY = "splitcraft_local_experiments"
 
 try {
   framer.showUI({ position: "top right", width: 360, height: 640 })
@@ -82,6 +90,8 @@ export function App() {
   )
   const [license, setLicense] = useState<LicenseStatus | null>(null)
   const [copied, setCopied] = useState(false)
+  // FIX2 (D8): last report URL actually copied, shown in the UI.
+  const [reportLink, setReportLink] = useState<string | null>(null)
 
   // New-experiment form
   const [expName, setExpName] = useState("Homepage hero headline")
@@ -115,13 +125,45 @@ export function App() {
     } catch {
       // Outside Framer: demo project.
     }
+    // FIX2 (D3): probe liveness explicitly via the CORS-enabled /api/health
+    // before loading data. The old code inferred liveness from
+    // fetchExperiments, whose preflight failed from the plugin iframe, so
+    // the panel fell back to demo mode even with a live Worker.
+    let live = false
+    try {
+      await fetchHealth()
+      live = true
+    } catch {
+      live = false
+    }
+    setWorkerLive(live)
+    if (!live) {
+      // Offline: rehydrate any local-only experiments saved in this browser.
+      let locals: Experiment[] = []
+      try {
+        const raw = localStorage.getItem(LOCAL_EXPERIMENTS_KEY)
+        const parsed = raw ? JSON.parse(raw) : []
+        if (Array.isArray(parsed)) {
+          locals = parsed.filter(
+            (e): e is Experiment =>
+              e && typeof e.id === "string" && typeof e.name === "string",
+          )
+        }
+      } catch {
+        locals = []
+      }
+      setExperiments(locals.length > 0 ? locals : [DEMO_EXPERIMENT])
+      if (locals.length > 0) setSelectedId(locals[0].id)
+      return
+    }
     try {
       const list = await fetchExperiments(projectId)
       setExperiments(list)
-      setWorkerLive(true)
+      // A live Worker supersedes local-only experiments (they were never
+      // synced — the server mints its own ids). Keep the stored locals so
+      // the user can still see what they configured.
       if (list.length > 0) setSelectedId(list[0].id)
     } catch {
-      setWorkerLive(false)
       setExperiments([DEMO_EXPERIMENT])
     }
   }, [projectId])
@@ -169,6 +211,17 @@ export function App() {
     }
   }
 
+  // FIX2 (D6): the experiment ID is the key that links the panel, the
+  // component and the API — it used to be displayed nowhere. Click to copy.
+  const copyExperimentId = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(id)
+      notify(`Experiment ID copied: ${id}`)
+    } catch {
+      notify(`Experiment ID: ${id}`)
+    }
+  }
+
   const handleInstall = async () => {
     if (!canMutate) {
       notify("Framer says this project does not allow code-file changes. Ask the project owner for edit access.")
@@ -206,7 +259,11 @@ export function App() {
 
   const handleCreateExperiment = async () => {
     const tier: Tier = license?.tier ?? "free"
-    if (tier === "free" && experiments.length >= 1 && workerLive) {
+    // FIX2 (D4): the cap applies whether the Worker is reachable or not,
+    // and counts real experiments only — the seeded DEMO_EXPERIMENT is demo
+    // data, not a test. The old guard (`experiments.length >= 1 &&
+    // workerLive`) let offline creation bypass the cap entirely.
+    if (tier === "free" && countActiveRealExperiments(experiments, DEMO_EXPERIMENT.id) >= 1) {
       notify("Free plan allows 1 active experiment. Upgrade to Site ($49 once) for unlimited tests.")
       setTab("license")
       return
@@ -223,7 +280,9 @@ export function App() {
       setSelectedId(created.id)
       notify(`Experiment “${created.name}” created.`)
     } catch {
-      // Worker not live yet: keep a local demo entry so the flow is testable.
+      // Worker not live yet: keep a local-only entry so the flow is
+      // testable. It lives in this browser only and is NOT auto-synced —
+      // recreate it once the Worker is back (the server mints its own ids).
       const demo: Experiment = {
         id: `local-${Date.now().toString(36)}`,
         name: expName.trim() || "Untitled test",
@@ -232,10 +291,19 @@ export function App() {
         utmRule: utmRule.trim() || undefined,
         status: "running",
         createdAt: new Date().toISOString().slice(0, 10),
+        local: true,
       }
-      setExperiments((prev) => [demo, ...prev])
+      setExperiments((prev) => {
+        const next = [demo, ...prev.filter((e) => e.id !== DEMO_EXPERIMENT.id)]
+        try {
+          localStorage.setItem(LOCAL_EXPERIMENTS_KEY, JSON.stringify(next))
+        } catch {
+          // Storage unavailable — the entry is session-only in that case.
+        }
+        return next
+      })
       setSelectedId(demo.id)
-      notify("Worker not reachable yet — saved as a local demo experiment. It will sync once the Worker is live.")
+      notify("Worker not reachable — saved locally in this browser only. Recreate it once the Worker is back; it will not sync automatically.")
     } finally {
       setBusy(null)
     }
@@ -243,6 +311,13 @@ export function App() {
 
   const handlePromote = async (winner: "a" | "b") => {
     if (!selected || !canMutate) return
+    // FIX2 (D5): never promote on demo/fallback numbers. The button is
+    // disabled in that state, but guard here too — the API call would fail
+    // offline anyway and a fake "Winner" must never reach the component.
+    if (!statsLive) {
+      notify("Promote needs live stats — the Worker is not reachable, so these are demo numbers, not a real winner.")
+      return
+    }
     setModal(null)
     setBusy("promote")
     try {
@@ -288,17 +363,26 @@ export function App() {
 
   const handleCopyReport = async () => {
     if (!selected) return
+    // FIX2 (D8): show the URL in the UI and say plainly when it is only the
+    // demo report. The old code copied silently with no feedback and no URL.
     let url = `${SITE_URL}/report/demo`
+    let demoFallback = false
     try {
       const { token } = await createShareReport(selected.id)
       url = reportUrl(token)
     } catch {
-      // Worker not live: fall back to the public demo report.
+      demoFallback = true
     }
+    setReportLink(url)
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
+      notify(
+        demoFallback
+          ? `Demo report link copied — Worker unreachable, so this is the demo report, not your real results: ${url}`
+          : `Client report link copied: ${url}`,
+      )
     } catch {
       notify(`Report link: ${url}`)
     }
@@ -436,12 +520,28 @@ export function App() {
                 }}
               >
                 <span className="sc-exp-name">{e.name}</span>
-                <span className={`sc-badge ${e.status === "winner" ? "ok" : ""}`}>
-                  {e.status === "winner" ? "Winner promoted" : e.status === "paused" ? "Paused" : "Running"}
+                {/* FIX2 (D7): badge + meta in a wrapping row so "Running"
+                    and "B 50% · click" can never run together at 360px. */}
+                <span className="sc-exp-meta">
+                  <span className={`sc-badge ${e.status === "winner" ? "ok" : ""}`}>
+                    {e.status === "winner" ? "Winner promoted" : e.status === "paused" ? "Paused" : "Running"}
+                  </span>
+                  {e.local && <span className="sc-badge">Local only</span>}
+                  <span className="sc-muted num">
+                    B {e.splitB}% · {e.goal}
+                    {e.utmRule ? ` · UTM: ${e.utmRule}` : ""}
+                  </span>
                 </span>
-                <span className="sc-muted num">
-                  B {e.splitB}% · {e.goal}
-                  {e.utmRule ? ` · UTM: ${e.utmRule}` : ""}
+                {/* FIX2 (D6): experiment ID, click to copy. */}
+                <span
+                  className="sc-exp-id num"
+                  title="Click to copy the experiment ID"
+                  onClick={(ev) => {
+                    ev.stopPropagation()
+                    void copyExperimentId(e.id)
+                  }}
+                >
+                  ID: {e.id}
                 </span>
               </button>
             ))}
@@ -457,10 +557,25 @@ export function App() {
           <div className="sc-card">
             <div className="sc-row">
               <h2>{selected.name}</h2>
-              <span className={`sc-badge ${badge.level === "winner" ? "ok" : badge.level === "trending" ? "warn" : ""}`}>
-                {badge.label}
+              {/* FIX2 (D5): on demo numbers the badge must never claim a
+                  real winner — the old code showed "Winner — 95% confident"
+                  from hardcoded data with a live Promote button. */}
+              <span className={`sc-badge ${!statsLive ? "" : badge.level === "winner" ? "ok" : badge.level === "trending" ? "warn" : ""}`}>
+                {!statsLive ? "Demo data — not a real result" : badge.label}
               </span>
             </div>
+            {/* FIX2 (D6): experiment ID, click to copy. */}
+            <p className="sc-fine">
+              Experiment ID:{" "}
+              <span
+                className="sc-exp-id num"
+                title="Click to copy the experiment ID"
+                onClick={() => void copyExperimentId(selected.id)}
+              >
+                {selected.id}
+              </span>
+              {selected.local ? " · Local only — not synced to the Worker" : ""}
+            </p>
             {!statsLive && <p className="sc-warn">Showing demo numbers — the Worker is not reachable yet, so these are not your real stats.</p>}
             <div className="sc-prob">
               <div className="sc-prob-head">
@@ -514,15 +629,27 @@ export function App() {
               <span className="num">{(stats.a.visitors + stats.b.visitors).toLocaleString()}</span> total
             </p>
             <div className="sc-actions">
-              <button className="sc-btn secondary" disabled={badge.level !== "winner" || !canMutate} onClick={() => setModal("promote")}>
+              {/* FIX2 (D5): Promote is disabled on demo numbers — see
+                  canPromote in lib/gating.ts. */}
+              <button className="sc-btn secondary" disabled={!canPromote(statsLive, badge.level, canMutate)} onClick={() => setModal("promote")}>
                 <Trophy size={14} /> Promote winner
               </button>
               <button className="sc-btn ghost" onClick={handleCopyReport}>
                 {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy client report link"}
               </button>
             </div>
-            {badge.level !== "winner" && (
-              <p className="sc-fine">Promote unlocks at 95% confidence with at least 100 visitors on Variant B. Nothing is ever auto-deployed.</p>
+            {/* FIX2 (D8): show the link that was actually copied. */}
+            {reportLink && (
+              <p className="sc-fine">
+                Report link: <code>{reportLink}</code>
+              </p>
+            )}
+            {!statsLive ? (
+              <p className="sc-fine">Promote is unavailable while showing demo numbers — connect to the Worker to promote a real winner.</p>
+            ) : (
+              badge.level !== "winner" && (
+                <p className="sc-fine">Promote unlocks at 95% confidence with at least 100 visitors on Variant B. Nothing is ever auto-deployed.</p>
+              )
             )}
             <p className="sc-fine">
               <Link2 size={12} /> Agency plan: the report link is white-label — no SplitCraft branding for your client.

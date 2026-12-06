@@ -1,0 +1,361 @@
+[
+  {
+    "name": "plugin-tests-light",
+    "viewport": "360x640",
+    "consoleErrors": [
+      "Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 360,
+    "offenders": [],
+    "contrast": {
+      "ratio": 12.63,
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgb(255, 255, 255)"
+    },
+    "statusPill": "Demo data",
+    "demoWarning": null
+  },
+  {
+    "name": "plugin-results-light",
+    "viewport": "360x640",
+    "consoleErrors": [
+      "Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 360,
+    "offenders": [],
+    "contrast": {
+      "ratio": 12.63,
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgb(255, 255, 255)"
+    },
+    "statusPill": "Demo data",
+    "demoWarning": "Showing demo numbers — the Worker is not reachable yet, so these are not your real stats."
+  },
+  {
+    "name": "plugin-license-light",
+    "viewport": "360x640",
+    "consoleErrors": [
+      "Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 360,
+    "offenders": [],
+    "contrast": {
+      "ratio": 12.63,
+      "color": "rgb(51, 51, 51)",
+      "bg": "rgb(255, 255, 255)"
+    },
+    "statusPill": "Demo data",
+    "demoWarning": null
+  },
+  {
+    "name": "plugin-tests-dark",
+    "viewport": "360x640",
+    "consoleErrors": [
+      "Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 360,
+    "offenders": [],
+    "contrast": {
+      "ratio": 14.21,
+      "color": "rgb(238, 238, 238)",
+      "bg": "rgb(31, 31, 31)"
+    },
+    "statusPill": "Demo data",
+    "demoWarning": null
+  },
+  {
+    "name": "plugin-results-dark",
+    "viewport": "360x640",
+    "consoleErrors": [
+      "Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 360,
+    "offenders": [],
+    "contrast": {
+      "ratio": 14.21,
+      "color": "rgb(238, 238, 238)",
+      "bg": "rgb(31, 31, 31)"
+    },
+    "statusPill": "Demo data",
+    "demoWarning": "Showing demo numbers — the Worker is not reachable yet, so these are not your real stats."
+  },
+  {
+    "name": "plugin-license-dark",
+    "viewport": "360x640",
+    "consoleErrors": [
+      "Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 360,
+    "offenders": [],
+    "contrast": {
+      "ratio": 14.21,
+      "color": "rgb(238, 238, 238)",
+      "bg": "rgb(31, 31, 31)"
+    },
+    "statusPill": "Demo data",
+    "demoWarning": null
+  },
+  {
+    "name": "plugin-worker-calls",
+    "workerCalls": [
+      "GET https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments",
+      "GET https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats",
+      "GET https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1"
+    ],
+    "failedRequests": [],
+    "consoleErrors": [
+      "Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=127.0.0.1' from origin 'http://127.0.0.1:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  {
+    "name": "site-landing-1440",
+    "navError": null,
+    "viewport": "1440x900",
+    "consoleErrors": [],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 1440,
+    "offenders": [],
+    "contrast": {
+      "ratio": 17.65,
+      "color": "rgb(242, 244, 248)",
+      "bg": "rgb(11, 13, 18)"
+    }
+  },
+  {
+    "name": "site-landing-390",
+    "navError": null,
+    "viewport": "390x844",
+    "consoleErrors": [],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 390,
+    "offenders": [
+      "table.compare right=584 vw=390 \"SplitCraftFramer Convert (add-on)DUAL (f\"",
+      "thead. right=584 vw=390 \"SplitCraftFramer Convert (add-on)DUAL (f\"",
+      "tr. right=584 vw=390 \"SplitCraftFramer Convert (add-on)DUAL (f\"",
+      "th. right=401 vw=390 \"Framer Convert (add-on)\"",
+      "th. right=474 vw=390 \"DUAL (free)\"",
+      "th. right=584 vw=390 \"Stellar\"",
+      "tbody. right=584 vw=390 \"PriceFree / $49 once / $149 once$80/mo (\"",
+      "tr. right=584 vw=390 \"PriceFree / $49 once / $149 once$80/mo (\""
+    ],
+    "contrast": {
+      "ratio": 17.65,
+      "color": "rgb(242, 244, 248)",
+      "bg": "rgb(11, 13, 18)"
+    }
+  },
+  {
+    "name": "site-demo-1440",
+    "navError": null,
+    "viewport": "1440x900",
+    "consoleErrors": [],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 1440,
+    "offenders": [],
+    "contrast": {
+      "ratio": 17.65,
+      "color": "rgb(242, 244, 248)",
+      "bg": "rgb(11, 13, 18)"
+    }
+  },
+  {
+    "name": "site-demo-390",
+    "navError": null,
+    "viewport": "390x844",
+    "consoleErrors": [],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 390,
+    "offenders": [],
+    "contrast": {
+      "ratio": 17.65,
+      "color": "rgb(242, 244, 248)",
+      "bg": "rgb(11, 13, 18)"
+    }
+  },
+  {
+    "name": "site-report-1440",
+    "navError": null,
+    "viewport": "1440x900",
+    "consoleErrors": [],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 1440,
+    "offenders": [],
+    "contrast": {
+      "ratio": 17.65,
+      "color": "rgb(242, 244, 248)",
+      "bg": "rgb(11, 13, 18)"
+    }
+  },
+  {
+    "name": "site-report-390",
+    "navError": null,
+    "viewport": "390x844",
+    "consoleErrors": [],
+    "failedRequests": [],
+    "overflow": false,
+    "scrollW": 390,
+    "offenders": [
+      "table.compare right=616 vw=390 \"VariantVisitorsConversionsRate\n        \n\"",
+      "thead. right=616 vw=390 \"VariantVisitorsConversionsRate\"",
+      "tr. right=616 vw=390 \"VariantVisitorsConversionsRate\"",
+      "th. right=434 vw=390 \"Visitors\"",
+      "th. right=553 vw=390 \"Conversions\"",
+      "th. right=616 vw=390 \"Rate\"",
+      "tbody. right=616 vw=390 \"A — “Ship product updates your team actu\"",
+      "tr. right=616 vw=390 \"A — “Ship product updates your team actu\""
+    ],
+    "contrast": {
+      "ratio": 17.65,
+      "color": "rgb(242, 244, 248)",
+      "bg": "rgb(11, 13, 18)"
+    }
+  },
+  {
+    "name": "site-simulator",
+    "navError": null,
+    "buttons": [
+      "+25 visits",
+      "+2 conversions",
+      "+25 visits",
+      "+2 conversions",
+      "Reset demo"
+    ],
+    "clicked": null,
+    "pctBefore": [
+      "3.31%",
+      "5.31%",
+      "99.2%",
+      "60.7%",
+      "95%",
+      "95%"
+    ],
+    "pctAfter": [
+      "3.31%",
+      "5.31%",
+      "99.2%",
+      "60.7%",
+      "95%",
+      "95%"
+    ],
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "name": "site-calculator",
+    "navError": null,
+    "found": true,
+    "type": "range",
+    "before": [
+      "$49",
+      "$80",
+      "$960",
+      "$49",
+      "$50",
+      "$30",
+      "$80",
+      "$50"
+    ],
+    "after": [
+      "$49",
+      "$80",
+      "$960",
+      "$49",
+      "$50",
+      "$30",
+      "$80",
+      "$50"
+    ],
+    "consoleErrors": []
+  },
+  {
+    "name": "site-demo-switcher",
+    "navError": null,
+    "switched": [
+      {
+        "clicked": "Agency Portfolio",
+        "heading": "Try SplitCraft on three real-feeling sites"
+      },
+      {
+        "clicked": "DTC Store",
+        "heading": "Try SplitCraft on three real-feeling sites"
+      },
+      {
+        "clicked": "SaaS Launch",
+        "heading": "Try SplitCraft on three real-feeling sites"
+      }
+    ],
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "name": "site-report-live-token",
+    "navError": null,
+    "createStatus": 200,
+    "token": "03a85c15e09d46bf80eab938",
+    "shellSnippet": "CLIENT CRO REPORT\n\nqa_live_report1 — report\n\nPrepared for client · All time\n\n0\nTotal visitors tested\n+0.0%\nLift, Variant B vs control\n50.0%\nProbability B beats A\nVARIANT\tVISITORS\tCONVERSIONS\tRATE\nVariant A — control\t0\t0\t0.00%\nVariant B — challenger\t0\t0\t0.00%\n\nRecommendation: keep collecting data. At",
+    "apiStatus": 200,
+    "apiExperiment": "qa_live_report1",
+    "hasPoweredBy": true,
+    "consoleErrors": [],
+    "failedRequests": []
+  }
+]

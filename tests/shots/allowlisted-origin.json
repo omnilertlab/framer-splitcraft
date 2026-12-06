@@ -1,0 +1,13 @@
+{
+  "workerResponses": [],
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_CERT_AUTHORITY_INVALID",
+    "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/experiments/demo-hero/stats' from origin 'http://qa.framer.website:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/projects/demo-project/experiments' from origin 'http://qa.framer.website:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Access to fetch at 'https://splitcraft.yazduniaca.workers.dev/api/license/status?domain=qa.framer.website' from origin 'http://qa.framer.website:4173' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "statusPill": "Demo data"
+}
