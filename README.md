@@ -13,7 +13,7 @@ Convert add-on = $960/yr).
 - **Production Worker:** https://splitcraft.yazduniaca.workers.dev — live (`GET /health` returns `{"ok":true}`)
 - **Interactive demo:** https://splitcraft.yazduniaca.workers.dev/demo — **LIVE** (no-login sandbox: switch between 3 realistic Framer sites, watch Bayesian win probability update)
 - **White-label report preview:** https://splitcraft.yazduniaca.workers.dev/report/demo — **LIVE**
-- **Framer Marketplace:** coming soon — the listing URL will be added here once SplitCraft is published (do not invent one)
+- **Framer Marketplace: https://www.framer.com/marketplace/plugins/splitcraft/ (live since 6 Dec 2026)
 - **Privacy:** https://splitcraft.yazduniaca.workers.dev/privacy · **Terms:** https://splitcraft.yazduniaca.workers.dev/terms
 
 ## Pricing
